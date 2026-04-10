@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Yamaha Enrollment – Custom Budget Mockup</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f5f8; color: #1a1a2e; min-height: 100vh; }
+
+  .top-bar { background: #0d1b4b; color: white; text-align: center; padding: 10px 16px; font-size: 11px; letter-spacing: 2px; }
+  .top-bar span { opacity: 0.6; }
+  .top-bar strong { opacity: 1; margin-left: 8px; }
+
+  .hero { background: linear-gradient(135deg, #0d1b4b 0%, #1a3a8f 60%, #0d1b4b 100%); padding: 36px 24px 32px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 60px); }
+  .hero h1 { color: white; font-size: 32px; font-weight: 300; letter-spacing: 8px; position: relative; }
+  .hero p { color: rgba(255,255,255,0.55); font-size: 11px; letter-spacing: 3px; margin-top: 6px; position: relative; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; }
+
+  .section-title { text-align: center; margin-bottom: 8px; }
+  .section-title h2 { font-size: 18px; font-weight: 600; letter-spacing: 2px; color: #0d1b4b; }
+  .section-title p { font-size: 11px; color: #888; letter-spacing: 2px; margin-top: 4px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 24px 0 16px; }
+
+  .card { background: white; border: 1.5px solid #e2e6f0; border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; }
+  .card.active { border: 2px solid #0d1b4b; box-shadow: 0 4px 24px rgba(13,27,75,0.12); }
+
+  .card-header { padding: 22px 20px 18px; text-align: center; border-bottom: 1px solid #f0f2f8; }
+  .tier-name { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: #888; }
+  .tier-price { font-size: 26px; font-weight: 700; color: #0d1b4b; margin: 8px 0 4px; }
+  .tier-coop-badge { display: inline-block; background: #eef1fb; color: #0d1b4b; font-size: 10px; font-weight: 600; letter-spacing: 1px; padding: 3px 10px; border-radius: 20px; }
+  .tier-minimum { font-size: 10px; color: #aaa; letter-spacing: 1.5px; margin-bottom: 6px; }
+
+  .card-features { padding: 16px 20px; border-bottom: 1px solid #f0f2f8; }
+  .card-features ul { list-style: none; }
+  .card-features li { font-size: 12px; color: #555; padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+  .card-features li::before { content: ''; width: 5px; height: 5px; background: #0d1b4b; border-radius: 50%; flex-shrink: 0; }
+
+  .custom-budget-section { padding: 16px 20px; border-bottom: 1px solid #f0f2f8; background: #fafbff; }
+  .custom-budget-section label { font-size: 10px; font-weight: 700; color: #0d1b4b; letter-spacing: 2px; display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .new-badge { background: #0d1b4b; color: white; font-size: 9px; padding: 2px 6px; border-radius: 4px; letter-spacing: 1px; }
+  .input-wrap { display: flex; align-items: center; border: 1.5px solid #c8d0e8; border-radius: 8px; overflow: hidden; background: white; transition: border-color 0.15s; }
+  .input-wrap:focus-within { border-color: #0d1b4b; box-shadow: 0 0 0 3px rgba(13,27,75,0.08); }
+  .input-wrap.error { border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,0.08); }
+  .dollar-sign { padding: 0 10px; font-size: 15px; font-weight: 600; color: #888; background: #f4f5f8; border-right: 1px solid #e2e6f0; height: 38px; display: flex; align-items: center; }
+  .budget-input { flex: 1; border: none; outline: none; padding: 0 12px; font-size: 15px; font-weight: 600; color: #0d1b4b; height: 38px; background: transparent; font-family: inherit; }
+  .budget-input::placeholder { font-weight: 400; color: #bbb; font-size: 13px; }
+  .range-hint { font-size: 10px; color: #aaa; margin-top: 6px; letter-spacing: 0.5px; }
+  .range-hint.error-msg { color: #c0392b; }
+
+  .breakdown-section { padding: 14px 20px; min-height: 80px; }
+  .breakdown-placeholder { color: #bbb; font-size: 11px; font-style: italic; text-align: center; padding: 14px 0; }
+  .breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 13px; }
+  .breakdown-row.divider { border-top: 1px solid #f0f2f8; margin-top: 6px; padding-top: 8px; }
+  .breakdown-row .lbl { color: #888; }
+  .breakdown-row .val { font-weight: 700; }
+  .val.total-val { color: #0d1b4b; }
+  .val.coop-val { color: #1a6e3a; }
+  .val.dealer-val { color: #c0392b; }
+  .breakdown-row.total-row { font-weight: 700; font-size: 14px; }
+
+  .card-footer { padding: 16px 20px; }
+  .add-btn { width: 100%; height: 42px; border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: 2px; cursor: pointer; border: none; transition: all 0.15s; font-family: inherit; }
+  .add-btn.navy { background: #0d1b4b; color: white; }
+  .add-btn.navy:hover { background: #162568; }
+  .add-btn.navy:disabled { background: #d0d4e0; color: #999; cursor: not-allowed; }
+  .added-state { display: flex; gap: 8px; align-items: center; }
+  .added-label { flex: 1; height: 42px; border-radius: 8px; background: #1a6e3a; color: white; font-size: 11px; font-weight: 700; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; cursor: default; border: none; }
+  .remove-btn { height: 42px; padding: 0 14px; border-radius: 8px; background: white; color: #c0392b; font-size: 11px; font-weight: 700; letter-spacing: 1px; border: 1.5px solid #c0392b; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.15s; }
+  .remove-btn:hover { background: #fdf0ee; }
+
+  .checkout-bar { display: none; background: #0d1b4b; border-radius: 10px; padding: 18px 24px; margin-top: 20px; align-items: center; justify-content: space-between; gap: 16px; }
+  .checkout-bar.visible { display: flex; }
+  .checkout-bar-text { color: white; font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+  .checkout-bar-text span { opacity: 0.6; font-size: 11px; font-weight: 400; display: block; margin-top: 2px; letter-spacing: 0.5px; }
+  .checkout-btn { height: 42px; padding: 0 28px; border-radius: 8px; background: white; color: #0d1b4b; font-size: 12px; font-weight: 700; letter-spacing: 2px; border: none; cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+  .checkout-btn:hover { background: #eef1fb; }
+
+  .footnote { font-size: 11px; color: #aaa; text-align: center; margin-top: 4px; line-height: 1.6; }
+
+  .dev-note { background: white; border: 1.5px solid #e2e6f0; border-radius: 10px; padding: 20px 24px; margin-top: 32px; }
+  .dev-note h3 { font-size: 12px; letter-spacing: 2px; color: #0d1b4b; font-weight: 700; margin-bottom: 14px; border-bottom: 1px solid #f0f2f8; padding-bottom: 10px; }
+  .dev-note-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .dev-note-item { background: #fafbff; border-radius: 8px; padding: 12px 14px; }
+  .dev-note-item .tier-lbl { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #888; margin-bottom: 6px; }
+  .dev-note-item .rule { font-size: 12px; color: #0d1b4b; line-height: 1.5; }
+  .dev-note-item .rule strong { font-weight: 700; }
+
+  @media (max-width: 700px) {
+    .cards { grid-template-columns: 1fr; }
+    .dev-note-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>DEV TICKET VISUAL —</span>
+  <strong>ENROLLMENT: CUSTOM BUDGET FEATURE MOCKUP</strong>
+</div>
+
+<div class="hero">
+  <h1>ENROLLMENT</h1>
+  <p>YAMAHA DEALER DIGITAL ADVERTISING PROGRAM</p>
+</div>
+
+<div class="container">
+  <div class="section-title">
+    <h2>DIGITAL ADVERTISING PACKAGES</h2>
+    <p>SELECT A BUDGET &amp; PACKAGE FOR ENROLLMENT</p>
+  </div>
+
+  <div class="cards">
+
+    <!-- CORE -->
+    <div class="card" id="card-core">
+      <div class="card-header">
+        <div class="tier-name">CORE</div>
+        <div class="tier-price" id="display-core">$500/mo</div>
+        <div class="tier-minimum">MINIMUM</div>
+        <div><span class="tier-coop-badge">50/50 CO-OP</span></div>
+      </div>
+      <div class="card-features">
+        <ul>
+          <li>Paid Search</li>
+          <li>Display</li>
+          <li>Local SEO</li>
+          <li>Syndication</li>
+        </ul>
+      </div>
+      <div class="custom-budget-section">
+        <label>CUSTOM BUDGET <span class="new-badge">NEW</span></label>
+        <div class="input-wrap" id="wrap-core">
+          <span class="dollar-sign">$</span>
+          <input class="budget-input" id="input-core" type="number" min="500" max="1249" step="1" placeholder="500 – 1,249" />
+        </div>
+        <div class="range-hint" id="hint-core">Enter $500 – $1,249/mo</div>
+      </div>
+      <div class="breakdown-section" id="breakdown-core">
+        <div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>
+      </div>
+      <div class="card-footer">
+        <button class="add-btn navy" id="btn-core" disabled onclick="addToCart('core')">ADD TO CART</button>
+      </div>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="card" id="card-premium">
+      <div class="card-header">
+        <div class="tier-name">PREMIUM</div>
+        <div class="tier-price" id="display-premium">$1,250/mo</div>
+        <div class="tier-minimum">MINIMUM</div>
+        <div><span class="tier-coop-badge">60/40 CO-OP</span></div>
+      </div>
+      <div class="card-features">
+        <ul>
+          <li>Paid Search</li>
+          <li>Display</li>
+          <li>Local SEO</li>
+          <li>Syndication</li>
+          <li>AI Optimization</li>
+          <li>Paid Social</li>
+        </ul>
+      </div>
+      <div class="custom-budget-section">
+        <label>CUSTOM BUDGET <span class="new-badge">NEW</span></label>
+        <div class="input-wrap" id="wrap-premium">
+          <span class="dollar-sign">$</span>
+          <input class="budget-input" id="input-premium" type="number" min="1250" max="1999" step="1" placeholder="1,250 – 1,999" />
+        </div>
+        <div class="range-hint" id="hint-premium">Enter $1,250 – $1,999/mo</div>
+      </div>
+      <div class="breakdown-section" id="breakdown-premium">
+        <div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>
+      </div>
+      <div class="card-footer">
+        <button class="add-btn navy" id="btn-premium" disabled onclick="addToCart('premium')">ADD TO CART</button>
+      </div>
+    </div>
+
+    <!-- ELITE -->
+    <div class="card" id="card-elite">
+      <div class="card-header">
+        <div class="tier-name">ELITE</div>
+        <div class="tier-price" id="display-elite">$2,000/mo</div>
+        <div class="tier-minimum">MINIMUM</div>
+        <div><span class="tier-coop-badge">70/30 CO-OP</span></div>
+      </div>
+      <div class="card-features">
+        <ul>
+          <li>Paid Search</li>
+          <li>Display</li>
+          <li>Local SEO</li>
+          <li>Syndication</li>
+          <li>AI Optimization</li>
+          <li>Paid Social</li>
+          <li>YouTube Video</li>
+        </ul>
+      </div>
+      <div class="custom-budget-section">
+        <label>CUSTOM BUDGET <span class="new-badge">NEW</span></label>
+        <div class="input-wrap" id="wrap-elite">
+          <span class="dollar-sign">$</span>
+          <input class="budget-input" id="input-elite" type="number" min="2000" step="1" placeholder="2,000+" />
+        </div>
+        <div class="range-hint" id="hint-elite">Enter $2,000/mo or above — no maximum</div>
+      </div>
+      <div class="breakdown-section" id="breakdown-elite">
+        <div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>
+      </div>
+      <div class="card-footer">
+        <button class="add-btn navy" id="btn-elite" disabled onclick="addToCart('elite')">ADD TO CART</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="checkout-bar" id="checkout-bar">
+    <div class="checkout-bar-text">
+      1 package selected
+      <span id="checkout-summary">Ready to complete enrollment</span>
+    </div>
+    <button class="checkout-btn" onclick="alert('Proceeding to checkout...')">CHECKOUT &rarr;</button>
+  </div>
+
+  <p class="footnote">* All packages require a minimum 6-month commitment.<br>Custom budget = total program spend. Co-op is calculated and applied to your entered amount.</p>
+
+  <div class="dev-note">
+    <h3>IMPLEMENTATION LOGIC — FOR DEVS</h3>
+    <div class="dev-note-grid">
+      <div class="dev-note-item">
+        <div class="tier-lbl">CORE</div>
+        <div class="rule">Range: <strong>$500 – $1,249</strong><br>Co-op split: <strong>50 / 50</strong><br>Input = total spend (pre-split)<br>Yamaha pays 50%, dealer pays 50%</div>
+      </div>
+      <div class="dev-note-item">
+        <div class="tier-lbl">PREMIUM</div>
+        <div class="rule">Range: <strong>$1,250 – $1,999</strong><br>Co-op split: <strong>60 / 40</strong><br>Input = total spend (pre-split)<br>Yamaha pays 60%, dealer pays 40%</div>
+      </div>
+      <div class="dev-note-item">
+        <div class="tier-lbl">ELITE</div>
+        <div class="rule">Range: <strong>$2,000+</strong> (no max)<br>Co-op split: <strong>70 / 30</strong><br>Input = total spend (pre-split)<br>Yamaha pays 70%, dealer pays 30%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tiers = {
+  core:    { coop: 0.50, min: 500,  max: 1249, label: 'Core' },
+  premium: { coop: 0.60, min: 1250, max: 1999, label: 'Premium' },
+  elite:   { coop: 0.70, min: 2000, max: null,  label: 'Elite' }
+};
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString();
+}
+
+let cartSelected = false;
+
+function calc(tier) {
+  if (cartSelected) return;
+  const cfg = tiers[tier];
+  const input = document.getElementById('input-' + tier);
+  const hint = document.getElementById('hint-' + tier);
+  const wrap = document.getElementById('wrap-' + tier);
+  const breakdown = document.getElementById('breakdown-' + tier);
+  const btn = document.getElementById('btn-' + tier);
+  const val = parseInt(input.value, 10);
+
+  const defaultHint = cfg.max
+    ? 'Enter ' + fmt(cfg.min) + ' – ' + fmt(cfg.max) + '/mo'
+    : 'Enter ' + fmt(cfg.min) + '/mo or above — no maximum';
+
+  if (!input.value || isNaN(val)) {
+    breakdown.innerHTML = '<div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>';
+    wrap.classList.remove('error');
+    hint.classList.remove('error-msg');
+    hint.textContent = defaultHint;
+    btn.disabled = true;
+    return;
+  }
+
+  const tooLow = val < cfg.min;
+  const tooHigh = cfg.max && val > cfg.max;
+
+  if (tooLow || tooHigh) {
+    wrap.classList.add('error');
+    hint.classList.add('error-msg');
+    if (tooLow) hint.textContent = 'Minimum for ' + cfg.label + ' is ' + fmt(cfg.min) + '/mo.';
+    if (tooHigh) hint.textContent = 'Maximum for ' + cfg.label + ' is ' + fmt(cfg.max) + '. Consider Elite for higher budgets.';
+    breakdown.innerHTML = '<div class="breakdown-placeholder" style="color:#c0392b;">Please enter a valid budget amount.</div>';
+    btn.disabled = true;
+    return;
+  }
+
+  wrap.classList.remove('error');
+  hint.classList.remove('error-msg');
+  hint.textContent = defaultHint;
+
+  const coopAmt = val * cfg.coop;
+  const dealerAmt = val * (1 - cfg.coop);
+  const coopPct = Math.round(cfg.coop * 100);
+  const dealerPct = 100 - coopPct;
+
+  breakdown.innerHTML = `
+    <div class="breakdown-row total-row divider">
+      <span class="lbl">Total budget</span>
+      <span class="val total-val">${fmt(val)}/mo</span>
+    </div>
+    <div class="breakdown-row" style="margin-top:6px;">
+      <span class="lbl">Yamaha co-op (${coopPct}%)</span>
+      <span class="val coop-val">${fmt(coopAmt)}/mo</span>
+    </div>
+    <div class="breakdown-row">
+      <span class="lbl">Dealer cost (${dealerPct}%)</span>
+      <span class="val dealer-val">${fmt(dealerAmt)}/mo</span>
+    </div>
+  `;
+
+  btn.disabled = false;
+}
+
+function addToCart(tier) {
+  cartSelected = true;
+  const cfg = tiers[tier];
+  const inp = document.getElementById('input-' + tier);
+  const budget = parseInt(inp.value, 10);
+  ['core', 'premium', 'elite'].forEach(t => {
+    const footer = document.getElementById('btn-' + t).parentElement;
+    const c = document.getElementById('card-' + t);
+    const i = document.getElementById('input-' + t);
+    if (t === tier) {
+      footer.innerHTML = `<div class="added-state"><button class="added-label">&#10003; ADDED TO CART</button><button class="remove-btn" onclick="removeFromCart()">REMOVE</button></div>`;
+      c.classList.add('active');
+      i.disabled = true;
+    } else {
+      i.value = '';
+      i.disabled = true;
+      document.getElementById('breakdown-' + t).innerHTML = '<div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>';
+      document.getElementById('wrap-' + t).classList.remove('error');
+      document.getElementById('hint-' + t).classList.remove('error-msg');
+      footer.innerHTML = `<button class="add-btn navy" id="btn-${t}" disabled>ADD TO CART</button>`;
+      c.classList.remove('active');
+    }
+  });
+  const tierLabel = cfg.label;
+  document.getElementById('checkout-summary').textContent = tierLabel + ' — ' + fmt(budget) + '/mo';
+  document.getElementById('checkout-bar').classList.add('visible');
+}
+
+function removeFromCart() {
+  cartSelected = false;
+  document.getElementById('checkout-bar').classList.remove('visible');
+  ['core', 'premium', 'elite'].forEach(t => {
+    const footer = document.getElementById('card-' + t).querySelector('.card-footer');
+    const c = document.getElementById('card-' + t);
+    const inp = document.getElementById('input-' + t);
+    inp.value = '';
+    inp.disabled = false;
+    document.getElementById('breakdown-' + t).innerHTML = '<div class="breakdown-placeholder">Enter a budget to see your cost breakdown.</div>';
+    document.getElementById('wrap-' + t).classList.remove('error');
+    const hintEl = document.getElementById('hint-' + t);
+    hintEl.classList.remove('error-msg');
+    const cfg = tiers[t];
+    hintEl.textContent = cfg.max
+      ? 'Enter $' + cfg.min.toLocaleString() + ' \u2013 $' + cfg.max.toLocaleString() + '/mo'
+      : 'Enter $' + cfg.min.toLocaleString() + '/mo or above \u2014 no maximum';
+    footer.innerHTML = `<button class="add-btn navy" id="btn-${t}" disabled>ADD TO CART</button>`;
+    c.classList.remove('active');
+    document.getElementById('btn-' + t).onclick = function() { addToCart(t); };
+  });
+}
+
+['core', 'premium', 'elite'].forEach(t => {
+  const input = document.getElementById('input-' + t);
+  const btn = document.getElementById('btn-' + t);
+  btn.onclick = function() { addToCart(t); };
+  input.addEventListener('input', () => calc(t));
+  input.addEventListener('focus', () => {
+    if (cartSelected) return;
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById('card-' + t).classList.add('active');
+  });
+});
+
+</script>
+</body>
+</html>
